@@ -1,0 +1,111 @@
+{
+  "eos_id": "eos8gop",
+  "slug": "monroe-embeddings",
+  "task": "Representation",
+  "subtask": "Featurization",
+  "status": "pointers_only",
+  "caveat": "Only the encoder is served. Monroe's reported accuracy comes from a TabPFN head fitted on each downstream task's labelled molecules, which this model does not include.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "none",
+  "data_match": "none",
+  "libraries": [
+    {
+      "name": "pm6-83m",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "PM6_83M (PubChemQC PM6, prepared by Beaini et al. 2024 for the Graphium UltraLarge benchmark); Zenodo 8427533, files pm6_processed_*.parquet and pm6_random_splits.pt",
+      "n_compounds": 81000000,
+      "label_type": "continuous",
+      "label_rule": "62 values per molecule: 20 electronic properties and 20 3D shape descriptors (4 states: S0, T0, cation, anion) and 22 2D descriptors, such as QED and clogP",
+      "label_origin": "computed",
+      "reason_code": "too_large",
+      "reason": "44 GB on Zenodo. Molecules in a Polaris or MoleculeACE test split were removed before pretraining (filter in the Monroe code).",
+      "dataset_url": "https://zenodo.org/records/8427533",
+      "data_license": "CC-BY-NC-SA-4.0",
+      "data_license_source": "https://zenodo.org/records/8427533",
+      "data_license_basis": "deposit-metadata",
+      "evidence": "model/checkpoints/weights.pt sha256 df996e8e, identical to the Git LFS object of checkpoints/default/weights.pt in github.com/blazejba/Monroe (the original released model, not the no_decorr ablation); config.json identical apart from an added _note; Banaszewski et al., arXiv 2608.18982 (NeurIPS 2026), section 3 and appendices on PM6 and PCBA; the 62 names are in monroe/assets/pm6_stats.json",
+      "confidence": "high",
+      "note": "About 81 million after deduplication, test removal and featurisation failures (83 million before). The authors' data has more rows than the model saw."
+    },
+    {
+      "name": "pubchemqc-pm6-geometries",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "PubChemQC PM6 geometries of the ground state (molssiai-hub/pubchemqc-pm6, configuration pm6opt)",
+      "label_type": "continuous",
+      "label_rule": "3D coordinates optimised with PM6; the model learns to restore them",
+      "label_origin": "computed",
+      "reason_code": "too_large",
+      "reason": "4.26 TB on Hugging Face.",
+      "dataset_url": "https://huggingface.co/datasets/molssiai-hub/pubchemqc-pm6",
+      "data_license": "CC-BY-4.0",
+      "data_license_source": "https://huggingface.co/datasets/molssiai-hub/pubchemqc-pm6",
+      "data_license_basis": "deposit-metadata",
+      "evidence": "Monroe README, step 2 of the PM6 preprocessing: pm6opt configuration, S0 conformers only; folder size and licence read on Hugging Face (2026-12-24)",
+      "confidence": "high",
+      "note": "The geometries belong to the molecules of pm6-83m."
+    },
+    {
+      "name": "pcba-1328",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "PCBA_1328 (PubChem BioAssay panel as packaged by Beaini et al. 2024, PCBA_1328_1564k.parquet), filtered to 1,089 assays; Zenodo 8024997, pcba_1328.zip",
+      "n_compounds": 1560000,
+      "label_type": "binary",
+      "label_rule": "1,089 binary HTS assays (of 1,328; kept with at least 100 positives, 100 negatives and 1,000 labelled training rows)",
+      "label_origin": "measured",
+      "negatives": "measured",
+      "reason_code": "public_dataset",
+      "reason": "Public file of 153 MB on Zenodo, so it is linked. PCBA supplies the bioassay tasks of the pretraining. Molecules in a Polaris or MoleculeACE test split were removed, and a random 10% was held out for validation (--val-frac 0.10 in the Monroe README).",
+      "dataset_url": "https://zenodo.org/records/8024997/files/pcba_1328.zip",
+      "data_license": "CC-BY-NC-SA-4.0",
+      "data_license_source": "https://zenodo.org/records/8024997",
+      "data_license_basis": "deposit-metadata",
+      "evidence": "model/checkpoints/weights.pt sha256 df996e8e, identical to the Git LFS object of checkpoints/default/weights.pt in github.com/blazejba/Monroe (the original released model, not the no_decorr ablation); config.json identical apart from an added _note; Banaszewski et al., arXiv 2608.18982 (NeurIPS 2026), section 3 and appendices on PM6 and PCBA; config.json pretrain block has pcba_* settings",
+      "confidence": "high",
+      "note": "Underlying PubChem BioAssay depositions carry no single licence; the Graphium packaging is CC BY-NC-SA 4.0. The Monroe README says 1,328 assays; the paper's PCBA head keeps 1,089."
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "data",
+      "decision": "pointers only",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "PM6_83M and PCBA_1328; approved in batch review"
+    },
+    {
+      "gate": "mapping",
+      "decision": "ok",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "both supervised-pretraining; approved in batch review"
+    },
+    {
+      "gate": "licence",
+      "decision": "CC-BY-NC-SA-4.0",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "Graphium Zenodo deposits; approved in batch review"
+    },
+    {
+      "gate": "bucket",
+      "decision": "public",
+      "by": "GemmaTuron",
+      "date": "2026-12-03"
+    },
+    {
+      "gate": "upload",
+      "decision": "upload and push",
+      "by": "GemmaTuron",
+      "date": "2026-12-03"
+    }
+  ],
+  "migration": {
+    "from": "December 2026 record (training_data.json with provenance table)",
+    "collected": "December 2026",
+    "converted": "2026-12-23"
+  }
+}
